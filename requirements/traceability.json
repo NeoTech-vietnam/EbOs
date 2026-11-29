@@ -1,0 +1,686 @@
+{
+  "schema_version": 1,
+  "release": "R26-11",
+  "profile": "ESP-IDF fully preemptive configured basic-task profile plus independent NeoTech native-task extensions",
+  "standard_runtime_implemented": true,
+  "documents": {
+    "AUTOSAR_RS_OS": {
+      "title": "Requirements on Operating System",
+      "release": "R26-11",
+      "uid": 8,
+      "pages": 40,
+      "published": "2026-11-26",
+      "url": "https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_RS_OS.pdf",
+      "sha256": "0dcb2466328a40c72e711e2a21ebe358eefd865921055889d2dc2bc234261f5f",
+      "cache_file": "RS_OS.pdf"
+    },
+    "AUTOSAR_SWS_OS": {
+      "title": "Specification of Operating System",
+      "release": "R26-11",
+      "uid": 34,
+      "pages": 385,
+      "published": "2026-11-26",
+      "url": "https://www.autosar.org/fileadmin/standards/R26-11/CP/AUTOSAR_CP_SWS_OS.pdf",
+      "sha256": "6ae23b3bd96394ab0473829d84c75381a86fdb91d8a33809b4171d0267666bf1",
+      "cache_file": "SWS_OS.pdf"
+    },
+    "OSEK_OS_223": {
+      "title": "OSEK/VDX Operating System",
+      "release": "2.2.3",
+      "url": "https://www.osek-vdx.org/mirror/os223.pdf",
+      "verification": "Original-publisher service clauses checked during interface authoring; canonical PDF is not redistributed."
+    }
+  },
+  "requirements": {
+    "SRS_Os_00097": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_RS_OS",
+      "page": 13,
+      "section": "4.2.2",
+      "summary": "Preserve OSEK OS API compatibility so existing users can migrate.",
+      "status": "partial_profile_evidence",
+      "verification": [
+        "test/test_os_contracts.c",
+        "test/test_os_tasks.c"
+      ]
+    },
+    "SWS_Os_00001": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 37,
+      "section": "7.1.2",
+      "summary": "Selected task interfaces inherit OSEK contracts; the limited runtime profile does not establish complete OSEK/AUTOSAR compatibility.",
+      "status": "partial_profile_evidence",
+      "upstream": [
+        "SRS_Os_00097",
+        "SRS_BSW_00336",
+        "SRS_BSW_00345"
+      ],
+      "upstream_scope_note": "The BSW-general parents are external references, not independently verified or claimed by this OS-only profile.",
+      "verification": [
+        "test/test_os_contracts.c",
+        "test/test_os_tasks.c"
+      ]
+    },
+    "SWS_Os_00093": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 81,
+      "section": "7.7.3.4",
+      "summary": "Ignore non-interrupt OS services while interrupts are disabled or suspended; StatusType services report E_OS_DISABLEDINT.",
+      "status": "partial_profile_evidence",
+      "verification": [
+        "test/test_os_contracts.c",
+        "test/test_os_tasks.c"
+      ]
+    },
+    "SWS_Os_00424": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 39,
+      "section": "7.1.2.2",
+      "summary": "The initial OS startup call does not return.",
+      "status": "context_only_not_satisfied_by_declarations"
+    },
+    "SWS_Os_00425": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 39,
+      "section": "7.1.2.2",
+      "summary": "After a returning shutdown hook, interrupts are disabled and execution remains in an endless loop.",
+      "status": "context_only_not_satisfied_by_declarations"
+    },
+    "SWS_Os_00612": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 108,
+      "section": "7.9.15",
+      "summary": "In extended status, task termination or chaining while holding a spinlock reports E_OS_SPINLOCK.",
+      "status": "context_only_not_satisfied_by_declarations"
+    },
+    "SWS_Os_00617": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 109,
+      "section": "7.9.17",
+      "summary": "ShutdownOS affects the calling core.",
+      "status": "context_only_not_satisfied_by_declarations"
+    },
+    "SWS_Os_00624": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 111,
+      "section": "7.9.20",
+      "summary": "Schedule checks spinlock ownership and refuses to deschedule with E_OS_SPINLOCK in extended status.",
+      "status": "context_only_not_satisfied_by_declarations"
+    },
+    "SWS_Os_91007": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 160,
+      "section": "8.1.1",
+      "summary": "AppModeType includes DONOTCARE for inheriting an application mode from another core.",
+      "status": "context_only_not_satisfied_by_declarations"
+    },
+    "SWS_Os_91025": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 141,
+      "section": "7.15",
+      "summary": "OS development-error values in the AUTOSAR extension set are assigned by the implementation.",
+      "status": "partial_profile_evidence",
+      "verification": [
+        "test/test_os_contracts.c",
+        "test/test_os_tasks.c"
+      ]
+    },
+    "NEO_EBOS_00001": {
+      "origin": "NeoTech",
+      "summary": "Validate output, create an opaque native mutex, and clean allocation failure.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00002": {
+      "origin": "NeoTech",
+      "summary": "Provide nonrecursive task-context locking with bounded or indefinite waits.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00003": {
+      "origin": "NeoTech",
+      "summary": "Release an owned mutex; a null handle is ignored.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00004": {
+      "origin": "NeoTech",
+      "summary": "Delete a quiescent mutex and release its wrapper.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00005": {
+      "origin": "NeoTech",
+      "summary": "Convert finite milliseconds to rounded-up saturated native ticks.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00006": {
+      "origin": "NeoTech",
+      "summary": "Delay for exactly one actual scheduler tick.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00007": {
+      "origin": "NeoTech",
+      "summary": "Validate project task configuration and safely publish a dynamically allocated native task.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00008": {
+      "origin": "NeoTech",
+      "summary": "Retire only after cooperative completion and confirmed native suspension; timeout preserves retry.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00009": {
+      "origin": "NeoTech",
+      "summary": "Report minimum unused stack, including suspension, before serialized deletion.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00010": {
+      "origin": "NeoTech",
+      "summary": "Keep native mutex handles opaque.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00011": {
+      "origin": "NeoTech",
+      "summary": "Keep managed native task handles opaque.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00012": {
+      "origin": "NeoTech",
+      "summary": "Accept portable, project-supplied native-task configuration.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00013": {
+      "origin": "NeoTech",
+      "summary": "Define an explicit indefinite-wait sentinel.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_00014": {
+      "origin": "NeoTech",
+      "summary": "Define the unpinned affinity sentinel.",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "NEO_EBOS_OS_TYPES": {
+      "origin": "NeoTech",
+      "summary": "Choose C representations, task states, sentinels and error encodings for the selected OS profile without claiming complete AUTOSAR type conformance.",
+      "status": "declarations_verified",
+      "verification": [
+        "test/test_os_contracts.c"
+      ]
+    },
+    "NEO_EBOS_CFG_00001": {
+      "origin": "NeoTech",
+      "summary": "The integrating project owns camera task stack, priority and affinity policy.",
+      "status": "implemented_in_integration",
+      "verification": [
+        "CamPipe/test/test_cam_pipe_backend.c"
+      ]
+    },
+    "NEO_EBOS_CFG_00002": {
+      "origin": "NeoTech",
+      "summary": "The project binds CamPipe runnable execution with one native tick per continuing iteration.",
+      "status": "implemented_in_integration",
+      "verification": [
+        "CamPipe/test/test_cam_pipe_backend.c"
+      ]
+    },
+    "SWS_Os_00052": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 80,
+      "section": "7.7.3.4",
+      "summary": "Terminate a returning entry; profile handles retirement but does not implement standard PostTaskHook.",
+      "status": "partial_profile_evidence",
+      "verification": [
+        "test/test_os_tasks.c"
+      ]
+    },
+    "SWS_Os_00069": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 80,
+      "section": "7.7.3.4",
+      "summary": "A configured standard ErrorHook reports missing termination before leaving RUNNING; this profile provides only a separately named NeoTech diagnostic.",
+      "status": "partial_profile_evidence",
+      "verification": [
+        "test/test_os_tasks.c"
+      ]
+    },
+    "SWS_Os_00088": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 79,
+      "section": "7.7.3.3",
+      "summary": "Wrong-context calls have no effect; the profile checks task/hook/ISR context but does not implement OS-Application protection.",
+      "status": "partial_profile_evidence",
+      "verification": [
+        "test/test_os_tasks.c"
+      ]
+    },
+    "SWS_Os_00566": {
+      "origin": "AUTOSAR",
+      "document": "AUTOSAR_SWS_OS",
+      "page": 40,
+      "section": "7.1.2.2",
+      "summary": "Extended-status pointer arguments reject forbidden null references with E_OS_ILLEGAL_ADDRESS; protected address validation remains unsupported.",
+      "status": "partial_profile_evidence",
+      "verification": [
+        "test/test_os_tasks.c"
+      ]
+    },
+    "NEO_EBOS_OS_RUNTIME": {
+      "origin": "NeoTech",
+      "summary": "Validate immutable project configuration; create dormant pinned basic-task workers; bound and serialize activations; implement nonreturn termination/chaining, task queries, context checks and quiescent retryable deinit within the documented profile.",
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_tasks.c"
+      ],
+      "acceptance_note": "Host tests verify lifecycle/admission logic; native hardware scheduling acceptance remains pending."
+    }
+  },
+  "standard_services": {
+    "ActivateTask": {
+      "header": "Os/Os.h",
+      "signature": "StatusType ActivateTask(TaskType TaskID);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.2.3.1",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097"
+      ],
+      "file_context": [
+        "SWS_Os_00093",
+        "SWS_Os_00088",
+        "NEO_EBOS_OS_RUNTIME"
+      ],
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_contracts.c (compile only)",
+        "test/test_os_tasks.c (profile runtime; controlled native backend)"
+      ],
+      "runtime_verification": [
+        "test/test_os_tasks.c"
+      ],
+      "implementation": "Os_EspIdf/Os_EspIdf.c"
+    },
+    "TerminateTask": {
+      "header": "Os/Os.h",
+      "signature": "StatusType TerminateTask(void);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.2.3.2",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097",
+        "SWS_Os_00612"
+      ],
+      "file_context": [
+        "SWS_Os_00093",
+        "SWS_Os_00088",
+        "NEO_EBOS_OS_RUNTIME"
+      ],
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_contracts.c (compile only)",
+        "test/test_os_tasks.c (profile runtime; controlled native backend)"
+      ],
+      "runtime_verification": [
+        "test/test_os_tasks.c"
+      ],
+      "implementation": "Os_EspIdf/Os_EspIdf.c"
+    },
+    "ChainTask": {
+      "header": "Os/Os.h",
+      "signature": "StatusType ChainTask(TaskType TaskID);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.2.3.3",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097",
+        "SWS_Os_00612"
+      ],
+      "file_context": [
+        "SWS_Os_00093",
+        "SWS_Os_00088",
+        "NEO_EBOS_OS_RUNTIME"
+      ],
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_contracts.c (compile only)",
+        "test/test_os_tasks.c (profile runtime; controlled native backend)"
+      ],
+      "runtime_verification": [
+        "test/test_os_tasks.c"
+      ],
+      "implementation": "Os_EspIdf/Os_EspIdf.c"
+    },
+    "Schedule": {
+      "header": "Os/Os.h",
+      "signature": "StatusType Schedule(void);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.2.3.4",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097",
+        "SWS_Os_00624"
+      ],
+      "file_context": [
+        "SWS_Os_00093",
+        "SWS_Os_00088",
+        "NEO_EBOS_OS_RUNTIME"
+      ],
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_contracts.c (compile only)",
+        "test/test_os_tasks.c (profile runtime; controlled native backend)"
+      ],
+      "runtime_verification": [
+        "test/test_os_tasks.c"
+      ],
+      "implementation": "Os_EspIdf/Os_EspIdf.c"
+    },
+    "GetTaskID": {
+      "header": "Os/Os.h",
+      "signature": "StatusType GetTaskID(TaskRefType TaskID);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.2.3.5",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097",
+        "SWS_Os_00566"
+      ],
+      "file_context": [
+        "SWS_Os_00093",
+        "SWS_Os_00088",
+        "NEO_EBOS_OS_RUNTIME"
+      ],
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_contracts.c (compile only)",
+        "test/test_os_tasks.c (profile runtime; controlled native backend)"
+      ],
+      "runtime_verification": [
+        "test/test_os_tasks.c"
+      ],
+      "implementation": "Os_EspIdf/Os_EspIdf.c"
+    },
+    "GetTaskState": {
+      "header": "Os/Os.h",
+      "signature": "StatusType GetTaskState(TaskType TaskID, TaskStateRefType State);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.2.3.6",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097",
+        "SWS_Os_00566"
+      ],
+      "file_context": [
+        "SWS_Os_00093",
+        "SWS_Os_00088",
+        "NEO_EBOS_OS_RUNTIME"
+      ],
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_contracts.c (compile only)",
+        "test/test_os_tasks.c (profile runtime; controlled native backend)"
+      ],
+      "runtime_verification": [
+        "test/test_os_tasks.c"
+      ],
+      "implementation": "Os_EspIdf/Os_EspIdf.c"
+    },
+    "StartOS": {
+      "header": "Os/Os.h",
+      "signature": "void StartOS(AppModeType Mode);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.7.2.2",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097",
+        "SWS_Os_00424"
+      ],
+      "file_context": [
+        "SWS_Os_00093"
+      ],
+      "status": "specified_not_implemented",
+      "verification": [
+        "test/test_os_contracts.c (compile only)"
+      ],
+      "runtime_verification": null
+    },
+    "ShutdownOS": {
+      "header": "Os/Os.h",
+      "signature": "void ShutdownOS(StatusType Error);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.7.2.3",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097",
+        "SWS_Os_00425",
+        "SWS_Os_00617"
+      ],
+      "file_context": [
+        "SWS_Os_00093"
+      ],
+      "status": "specified_not_implemented",
+      "verification": [
+        "test/test_os_contracts.c (compile only)"
+      ],
+      "runtime_verification": null
+    },
+    "GetActiveApplicationMode": {
+      "header": "Os/Os.h",
+      "signature": "AppModeType GetActiveApplicationMode(void);",
+      "origin_document": "OSEK_OS_223",
+      "origin_clause": "13.7.2.1",
+      "traces": [
+        "SWS_Os_00001",
+        "SRS_Os_00097"
+      ],
+      "file_context": [
+        "SWS_Os_00093"
+      ],
+      "status": "specified_not_implemented",
+      "verification": [
+        "test/test_os_contracts.c (compile only)"
+      ],
+      "runtime_verification": null
+    }
+  },
+  "extensions": {
+    "EbOs_MutexCreate": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00001",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_MutexLock": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00002",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_MutexUnlock": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00003",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_MutexDelete": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00004",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_Delay": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00005",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_DelayOneTick": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00006",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_TaskCreate": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00007",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_TaskJoinAndDelete": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00008",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_TaskGetStackMinFree": {
+      "header": "OsShell/EbOs.h",
+      "trace": "NEO_EBOS_00009",
+      "status": "implemented",
+      "verification": [
+        "test/test_ebos.c"
+      ]
+    },
+    "EbOs_OsInit": {
+      "header": "OsShell/EbOs_Os.h",
+      "trace": "NEO_EBOS_OS_RUNTIME",
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_tasks.c"
+      ]
+    },
+    "EbOs_OsDeinit": {
+      "header": "OsShell/EbOs_Os.h",
+      "trace": "NEO_EBOS_OS_RUNTIME",
+      "status": "implemented_profile",
+      "verification": [
+        "test/test_os_tasks.c"
+      ]
+    }
+  },
+  "source_files": [
+    {
+      "scope": "module",
+      "path": "OsShell/EbOs.h"
+    },
+    {
+      "scope": "module",
+      "path": "Os_EspIdf/EbOs_EspIdf.c"
+    },
+    {
+      "scope": "module",
+      "path": "Os/Os.h"
+    },
+    {
+      "scope": "module",
+      "path": "Os/Os_Types.h"
+    },
+    {
+      "scope": "integration",
+      "path": "Conf/EbOs/OsShell/EbOs_Cfg.h"
+    },
+    {
+      "scope": "integration",
+      "path": "Conf/EbOs/OsShell/EbOs_Cfg.c"
+    },
+    {
+      "scope": "module",
+      "path": "OsShell/EbOs_Os.h"
+    },
+    {
+      "scope": "module",
+      "path": "Os_EspIdf/Os_EspIdf.c"
+    },
+    {
+      "scope": "integration",
+      "path": "Conf/EbOs/Os/Os_Cfg.h"
+    },
+    {
+      "scope": "integration",
+      "path": "Conf/EbOs/Os/Os_Cfg.c"
+    }
+  ],
+  "conformance_claim": false,
+  "runtime_limitations": {
+    "tasks": "C-only fully preemptive basic tasks, one explicitly pinned core, distinct native priorities, no blocking entries",
+    "activation": "Limit includes current activation and queued requests; initialization does not activate tasks",
+    "nonlocal_exit": "Successful termination/chaining use same-worker C nonlocal exits; no VLA or C++ destruction frames",
+    "lifecycle": "Init/deinit are externally serialized with all six task services; immutable configuration remains alive until successful deinit",
+    "contexts": "Native ISR calls rejected; no AUTOSAR category 2 ISR bridge; suspended scheduler rejected",
+    "missing_end": "Optional NeoTech diagnostic before retirement, not standard ErrorHook or Pre/PostTaskHook",
+    "unsupported": [
+      "non-preemptive tasks",
+      "equal-priority scheduling",
+      "extended-task events",
+      "AUTOSAR resources and spinlocks",
+      "OS-Application memory/timing protection",
+      "core startup/shutdown",
+      "application modes"
+    ],
+    "target_acceptance": "Pending physical ESP32-S3 verification; host tests do not prove target scheduling"
+  }
+}
